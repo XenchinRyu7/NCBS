@@ -15,15 +15,12 @@ use std::sync::Arc;
 pub async fn root_welcome(State(state): State<Arc<AppState>>) -> Response {
     let resp = ApiResponse {
         success: true,
-        message: "Nusantara Core Banking System (CBS) — SNAP-BI Open Banking Gateway".to_string(),
+        message: "Nusantara Core Banking System (NCBS) API Gateway".to_string(),
         data: serde_json::json!({
-            "system": "Nusantara Core Banking Ledger & SNAP-BI Open Banking API",
-            "version": "2.4.0-enterprise",
-            "status": "OPERATIONAL",
-            "compliance": "Bank Indonesia SNAP-BI & ISO 20022 Core Ledger",
-            "security_gateway": "Zero-Trust WAF & Partner mTLS Enforced",
+            "system": "Nusantara Core Banking System",
+            "version": "2.4.0",
+            "status": "healthy",
             "production_ledger": format!("{}/v1", state.service.config.public_base_url),
-            "sandbox_gateway": format!("{}/trial/v1", state.service.config.public_base_url),
             "health_check": "/v1/system/health",
         }),
         metadata: None,
@@ -37,34 +34,30 @@ pub async fn health_check(State(state): State<Arc<AppState>>) -> Response {
 
     let supabase_status = if let Some(pool) = state.repo.pg_pool() {
         match sqlx::query("SELECT 1").execute(pool).await {
-            Ok(_) => "ONLINE_CONNECTED",
-            Err(_) => "CONNECTION_DEGRADED",
+            Ok(_) => "connected",
+            Err(_) => "degraded",
         }
     } else {
-        "IN_MEMORY_HA_MODE"
+        "in_memory"
     };
 
     let upstash_status = if let Some(mut r) = state.repo.redis_conn().cloned() {
         let pong: Result<String, _> = redis::cmd("PING").query_async(&mut r).await;
         match pong {
-            Ok(_) => "ONLINE_CONNECTED",
-            Err(_) => "CONNECTION_DEGRADED",
+            Ok(_) => "connected",
+            Err(_) => "degraded",
         }
     } else {
-        "IN_MEMORY_HA_MODE"
+        "in_memory"
     };
 
     let body = serde_json::json!({
-        "status": "HEALTHY",
+        "status": "healthy",
         "service": "nusantara-core-banking-system",
-        "runtime": "Rust Axum Enterprise Engine",
-        "infrastructure": {
-            "supabase_postgresql": supabase_status,
-            "upstash_redis": upstash_status,
-            "persistence_architecture": "Hybrid In-Memory Core with Distributed Cloud Persistence",
-            "tier": "Tier-1 Mission-Critical Banking Kernel"
-        },
-        "general_ledger_integrity": {
+        "runtime": "Rust Axum",
+        "database": supabase_status,
+        "cache": upstash_status,
+        "ledger_integrity": {
             "is_balanced": tb.is_balanced,
             "discrepancy": tb.discrepancy,
             "total_debit_postings": tb.total_debit_postings,

@@ -13,16 +13,12 @@ export const GET: APIRoute = async () => {
 
   return new Response(
     JSON.stringify({
-      status: 'HEALTHY',
+      status: 'healthy',
       service: 'nusantara-core-banking-system',
-      runtime: 'Astro Serverless Native Core Kernel',
-      infrastructure: {
-        supabase_postgresql: pgStatus,
-        upstash_redis: redisStatus,
-        persistence_architecture: 'Hybrid Cloud Native with Supabase & Upstash',
-        tier: 'Tier-1 Mission-Critical Banking Kernel',
-      },
-      general_ledger_integrity: {
+      runtime: 'Astro Serverless',
+      database: pgStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
+      cache: redisStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
+      ledger_integrity: {
         is_balanced: tb.is_balanced,
         discrepancy: tb.discrepancy,
         total_debit_postings: tb.total_debit_postings,
@@ -36,7 +32,7 @@ export const GET: APIRoute = async () => {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'X-CBS-Environment': 'PRODUCTION_ENTERPRISE',
+        'X-CBS-Environment': 'production',
       },
     }
   );

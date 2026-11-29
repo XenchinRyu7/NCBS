@@ -10,7 +10,7 @@ interface Props {
 }
 
 const {
-  title = 'Nusantara Core Banking System (NCBS)',
+  title = 'Nusantara Core Banking System',
   activeRole,
   cifNumber,
   fullName,
@@ -22,13 +22,12 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} — Enterprise Core Banking</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b82f6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='20' height='14' x='2' y='5' rx='2'/><line x1='2' x2='22' y1='10' y2='10'/></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <script is:inline>
-      // Sesuai panduan theming.mdx Ethereal UI
       const mode = localStorage.getItem('cbs_theme_mode') || 'dark';
       const color = localStorage.getItem('cbs_color_theme') || 'claude';
       if (mode === 'dark') {
@@ -49,34 +48,34 @@ const {
     </script>
   </head>
   <body class="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
-    {/* Global Telemetry Navigation Bar */}
+    {/* Navigation Bar */}
     <header class="sticky top-0 z-50 w-full border-b border-border bg-card/80 backdrop-blur-md">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand */}
         <div class="flex items-center gap-3">
           <a href="/portal" class="flex items-center gap-2.5 transition hover:opacity-90">
-            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-lg shadow-sm shadow-primary/20">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-lg shadow-sm">
               N
             </div>
             <div>
               <div class="flex items-center gap-2">
                 <span class="font-bold tracking-tight text-foreground text-sm sm:text-base">NUSANTARA CBS</span>
-                <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary border border-primary/20">v2.4-RUST</span>
+                <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary border border-primary/20">v2.4</span>
               </div>
-              <p class="text-[10px] text-muted-foreground font-mono">SNAP-BI &bull; ISO 20022 CORE LEDGER</p>
+              <p class="text-[10px] text-muted-foreground">Core Banking System</p>
             </div>
           </a>
         </div>
 
-        {/* Live Integrity, Theme Controls & Nav Links */}
+        {/* Status, Theme Controls & Nav Links */}
         <div class="flex items-center gap-2 sm:gap-4">
           <div class="hidden items-center gap-2 rounded-full border border-border bg-muted/60 px-3 py-1 text-xs md:flex">
             <span class="relative flex h-2 w-2">
               <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
             </span>
-            <span class="text-muted-foreground font-mono text-[11px]">LEDGER STATUS:</span>
-            <span class="font-semibold text-emerald-400 font-mono text-[11px]">100% BALANCED</span>
+            <span class="text-muted-foreground text-[11px]">Ledger:</span>
+            <span class="font-semibold text-emerald-500 text-[11px]">Balanced</span>
           </div>
 
           {/* Theme & Mode Switcher */}
@@ -103,7 +102,7 @@ const {
                 href="/login"
                 class="rounded-lg bg-primary px-3 py-1.5 font-semibold text-primary-foreground shadow-sm transition hover:brightness-110"
               >
-                Masuk Terminal
+                Masuk
               </a>
             )}
           </nav>
@@ -119,11 +118,11 @@ const {
     {/* Footer */}
     <footer class="mt-16 border-t border-border bg-card/40 py-8 text-center text-xs text-muted-foreground">
       <div class="mx-auto max-w-7xl px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="font-mono">
-          Nusantara Core Banking System &bull; Enterprise Monorepo (Rust Engine + Astro SSR)
+        <p>
+          Nusantara Core Banking System &bull; Fullstack Monorepo
         </p>
         <p class="text-[11px]">
-          Compliant with Bank Indonesia SNAP-BI standard &amp; Double-Entry General Ledger
+          Double-Entry Ledger &bull; PostgreSQL &bull; Redis
         </p>
       </div>
     </footer>

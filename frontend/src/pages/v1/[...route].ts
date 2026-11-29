@@ -10,7 +10,7 @@ function jsonResponse(data: any, status = 200) {
     status,
     headers: {
       'Content-Type': 'application/json',
-      'X-CBS-Environment': 'PRODUCTION_ENTERPRISE',
+      'X-CBS-Environment': 'production',
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key, X-Idempotency-Key',
@@ -52,16 +52,12 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
     ]);
 
     return jsonResponse({
-      status: 'HEALTHY',
+      status: 'healthy',
       service: 'nusantara-core-banking-system',
-      runtime: 'Astro Serverless Native Core Kernel',
-      infrastructure: {
-        supabase_postgresql: pgStatus,
-        upstash_redis: redisStatus,
-        persistence_architecture: 'Hybrid Cloud Native with Supabase & Upstash',
-        tier: 'Tier-1 Mission-Critical Banking Kernel',
-      },
-      general_ledger_integrity: {
+      runtime: 'Astro Serverless',
+      database: pgStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
+      cache: redisStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
+      ledger_integrity: {
         is_balanced: tb.is_balanced,
         discrepancy: tb.discrepancy,
         total_debit_postings: tb.total_debit_postings,

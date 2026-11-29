@@ -1,20 +1,14 @@
 openapi: 3.1.0
 info:
-  title: Nusantara Core Banking System (CBS) — Enterprise & SNAP-BI API
+  title: Nusantara Core Banking System (NCBS) API
   version: 2.1.0
-  summary: Tier-1 Core Banking Double-Entry Ledger, BI-FAST Clearing, Virtual Account & 6-Role RBAC API
+  summary: Core Banking Double-Entry Ledger, Transfer & Virtual Account API
   description: |
-    Production-grade **Core Banking System (CBS)** backend engineered to **SNAP-BI (Standar Nasional Open API Pembayaran Bank Indonesia)** standards:
-    - **Strict Double-Entry General Ledger**: Every transaction posts balanced `DEBIT` and `CREDIT` legs ($\sum \text{Debit} = \sum \text{Credit}$) in integer IDR (`int64`).
-    - **6-Role Banking Segregation of Duties (RBAC)**:
-      1. `CUSTOMER` (`budi.santoso@cbs-bank.co.id` / `Password#2026` — Rek `5240301001`, PIN `123456`)
-      2. `MERCHANT` (`merchant@tokonusantara.co.id` / `Password#2026` — Rek Giro `5240308888`, PIN `888888`)
-      3. `TELLER` (`teller@cbs-bank.co.id` / `Password#2026` — Setor & Tarik Tunai)
-      4. `CUSTOMER_SERVICE` (`cs@cbs-bank.co.id` / `Password#2026` — Onboarding & Buka Blokir PIN)
-      5. `AUDITOR` (`auditor@cbs-bank.co.id` / `Password#2026` — Read-Only Trial Balance & Audit Log OJK)
-      6. `ADMIN` (`admin@cbs-bank.co.id` / `Password#2026` atau `X-API-Key: cbs_live_snap_sandbox_2026`)
-    - **Multi-Rail Clearing Engine**: **Intrabank Overbooking** (Rp 0 fee), **BI-FAST** (Rp 2.500 fee), **RTGS** (Rp 30.000 fee), **LLG/SKNBI** (Rp 2.900 fee), **Teller Cash Deposit/Withdrawal**, and **Virtual Account Settlement**.
-    - **6-Digit PIN & Brute-Force Lockout**: Automatic `PIN_BLOCKED` status after 3 consecutive invalid PIN attempts; unblockable by `CUSTOMER_SERVICE`.
+    Dokumentasi API Nusantara Core Banking System:
+    - Double-Entry General Ledger: Setiap transaksi mencatat entri DEBIT dan CREDIT berimbang.
+    - 6 Role RBAC: CUSTOMER, MERCHANT, TELLER, CUSTOMER_SERVICE, AUDITOR, ADMIN.
+    - Transfer: Intrabank dan BI-FAST.
+    - Virtual Account: Penerbitan dan pembayaran tagihan.
 servers:
   - url: /
     description: Production Core Banking Gateway & API
@@ -42,7 +36,7 @@ paths:
           description: Trial Sandbox environment reset successfully
   /v1/auth/roles:
     get:
-      tags: [Zero-Trust Auth & RBAC Roles]
+      tags: [Auth & RBAC]
       summary: View All 6 Banking Roles, Demo Credentials & Permission Matrix
       description: Explains all 6 roles (`CUSTOMER`, `MERCHANT`, `TELLER`, `CUSTOMER_SERVICE`, `AUDITOR`, `ADMIN`), their demo login emails, and what each role is allowed to do.
       responses:
@@ -50,7 +44,7 @@ paths:
           description: Role directory and permission matrix
   /v1/auth/token:
     post:
-      tags: [Zero-Trust Auth & RBAC Roles]
+      tags: [Auth & RBAC]
       summary: Login (Issue JWT + Role Permissions + Owned Accounts)
       description: |
         Login menggunakan salah satu akun demo (semua menggunakan password **`Password#2026`**):
@@ -80,14 +74,14 @@ paths:
           description: JWT Access & Refresh token pair issued along with permissions and owned accounts
   /v1/auth/me:
     get:
-      tags: [Zero-Trust Auth & RBAC Roles]
+      tags: [Auth & RBAC]
       summary: Inspect Current Session Identity, Role Permissions & Owned Accounts
       responses:
         "200":
           description: Current authenticated user profile and permissions
   /v1/auth/refresh:
     post:
-      tags: [Zero-Trust Auth & RBAC Roles]
+      tags: [Auth & RBAC]
       summary: Rotate Refresh Token (Single-Use JTI Blacklist)
       requestBody:
         required: true
@@ -104,7 +98,7 @@ paths:
           description: Rotated JWT token pair
   /v1/auth/sandbox-key:
     post:
-      tags: [Zero-Trust Auth & RBAC Roles]
+      tags: [Auth & RBAC]
       summary: Generate SNAP-BI Open Banking Partner Key
       requestBody:
         required: false

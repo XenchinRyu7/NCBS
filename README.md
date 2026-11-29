@@ -1,48 +1,51 @@
-# Nusantara Core Banking System (NCBS) — Enterprise Monorepo
+# Nusantara Core Banking System (NCBS)
 
-Sistem Perbankan Inti (**Core Banking System / CBS**) level Enterprise mengadopsi standar **Double-Entry General Ledger** & **SNAP-BI Open Banking**, diarsiteksikan ulang ke **Rust (Axum + Tokio)** untuk performa tinggi & keselamatan memori, dan dilengkapi frontend portal perbankan **Astro SSR (Server-Side Rendering)** dengan panduan desain **Ethereal UI** (Dark-First Telemetry Canvas).
+Aplikasi perbankan monorepo fullstack yang mencakup backend Rust (Axum) untuk core ledger dan frontend Astro SSR untuk portal perbankan, terhubung ke database PostgreSQL (Supabase) dan Redis (Upstash).
 
 ---
 
-## 🏛️ Struktur Monorepo
+## Struktur Proyek
 
 ```
 NCBS/
-├── backend/                       # Rust Axum Core Banking Engine
+├── backend/                  # Layanan backend Rust Axum
 │   ├── Cargo.toml
 │   ├── src/
-│   │   ├── main.rs                # Entrypoint server (Port 8080)
-│   │   ├── lib.rs                 # Core banking library & router
-│   │   ├── models.rs              # Domain models (Double-entry, CIF, Rekening, VA)
-│   │   ├── repository.rs          # Thread-safe in-memory state & General Ledger
-│   │   ├── service.rs             # RBAC, autentikasi JWT, PIN lockout logic
-│   │   ├── middleware.rs          # Zero-trust auth & RFC 7807 problem details
-│   │   ├── handlers.rs            # SNAP-BI RESTful HTTP API handlers
-│   │   └── config.rs              # Konfigurasi environment
+│   │   ├── main.rs           # Entrypoint server (Port 8080)
+│   │   ├── lib.rs            # Router dan inisialisasi state
+│   │   ├── models.rs         # Model data (Akun, Nasabah, Transaksi, Ledger)
+│   │   ├── repository.rs     # Akses data dan double-entry ledger logic
+│   │   ├── service.rs        # Autentikasi JWT, hashing PIN, transfer dana
+│   │   ├── middleware.rs     # Validasi token dan error handler
+│   │   ├── handlers.rs       # HTTP request handlers
+│   │   └── config.rs         # Konfigurasi environment
 │   └── tests/
-│       └── integration_tests.rs   # 6 Automated Enterprise Banking Test Suites
-├── frontend/                      # Astro SSR Web Application (Port 3000)
-│   ├── astro.config.mjs           # Mode: output 'server' (@astrojs/node)
-│   ├── tailwind.config.mjs        # Ethereal UI semantic tokens
+│       └── integration_tests.rs # Unit dan integration test suite
+├── frontend/                 # Aplikasi web Astro SSR (Port 3000)
+│   ├── astro.config.mjs      # Konfigurasi Astro SSR (@astrojs/vercel)
+│   ├── tailwind.config.mjs   # Konfigurasi Tailwind CSS
 │   ├── src/
-│   │   ├── layouts/Layout.astro   # App shell dengan live GL indicator
+│   │   ├── backend/          # Logika API backend serverless (TypeScript)
+│   │   ├── layouts/Layout.astro # App shell layout
 │   │   ├── pages/
-│   │   │   ├── index.astro        # Telemetry overview & directory 6 role
-│   │   │   ├── login.astro        # Multi-role login console 1-click
-│   │   │   └── portal.astro       # Interactive banking portal (Customer, Merchant, Teller, CS, Auditor, Admin)
-│   │   ├── lib/api.ts             # Typed API client ke Rust backend
-│   │   └── styles/globals.css     # Ethereal UI dark telemetry canvas tokens
-├── package.json                   # Monorepo orchestration scripts
+│   │   │   ├── index.astro   # Root redirect router
+│   │   │   ├── login.astro   # Form login
+│   │   │   ├── portal.astro  # Dashboard perbankan
+│   │   │   ├── docs.astro    # Dokumentasi API interaktif
+│   │   │   └── v1/           # Endpoint API internal
+│   │   └── styles/globals.css # Style token dan CSS variables
+├── package.json              # Script monorepo
 └── README.md
 ```
 
 ---
 
-## 🚀 Cara Menjalankan & Menguji
+## Cara Menjalankan dan Menguji
 
 ### 1. Menjalankan Backend Rust (Port 8080)
+
 ```bash
-# Menjalankan unit & integration test suite (6/6 passing)
+# Menjalankan test suite
 pnpm test:backend
 # atau: cargo test --manifest-path backend/Cargo.toml
 
@@ -51,37 +54,39 @@ pnpm dev:backend
 # atau: cargo run --manifest-path backend/Cargo.toml
 ```
 
-API Documentation Playground: **`http://localhost:8080/docs`** (Interactive Scalar OpenAPI)
+Dokumentasi API interaktif tersedia di: `http://localhost:8080/docs`
 
 ---
 
 ### 2. Menjalankan Frontend Astro SSR (Port 3000)
+
 ```bash
 pnpm dev:frontend
 # atau: cd frontend && pnpm dev
 ```
 
-Buka **`http://localhost:3000`** di browser untuk mengakses antarmuka perbankan Ethereal UI.
+Buka `http://localhost:3000` di browser untuk mengakses portal perbankan.
 
 ---
 
-## 🛡️ Arsitektur Hak Akses & Matriks RBAC (Role-Based Access Control)
+## Model Hak Akses (RBAC)
 
-Sistem mengimplementasikan prinsip *Least Privilege* dan *Zero-Trust Isolation* di tingkat kernel engine:
+Aplikasi membagi hak akses ke dalam enam role:
 
-| Role | Lingkup Operasional | Domain Kewenangan & Hak Akses | Kebijakan Keamanan (Zero-Trust) |
-| :--- | :--- | :--- | :--- |
-| **`CUSTOMER`** | Nasabah Retail & Priority | Cek saldo & mutasi rekening pribadi, transfer dana (`INTRABANK`, `BI_FAST`, `RTGS`, `LLG`), eksekusi pembayaran Virtual Account. | Isolasi kepemilikan rekening mutlak. Akses lintas CIF menghasilkan HTTP 403 Forbidden. Dibatasi *card tier velocity limit*. |
-| **`MERCHANT`** | Korporasi & Biller VA | Pengelolaan rekening giro korporasi, pembuatan tagihan SNAP-BI Virtual Account untuk pelanggan, monitoring status settlement real-time. | Dibatasi hanya pada portofolio tagihan biller terdaftar. Tidak memiliki akses teller kas. |
-| **`TELLER`** | Operasional Kantor Cabang | Eksekusi transaksi fisik kas cabang: Setor Tunai (`DEPOSIT`) dan Tarik Tunai (`WITHDRAWAL`) nasabah terhadap General Ledger Kas Utama & Cadangan Likuiditas (`GL 1001000001`). | Wajib menyertakan otorisasi CIF nasabah. Seluruh jurnal terhubung langsung ke cadangan brankas kas fisik cabang. |
-| **`CUSTOMER_SERVICE`** | Layanan Administrasi Cabang | Pembukaan rekening tabungan/giro baru, aktivasi status nasabah, dan pembukaan blokir PIN (`PIN_BLOCKED`) akibat 3x kegagalan input PIN. | Otorisasi berbasis verifikasi identitas (KTP/Biometrik). Tidak memiliki wewenang transfer atau manipulasi kas. |
-| **`AUDITOR`** | Pengawas Kepatuhan & OJK | Inspeksi Trial Balance General Ledger (`Total Debit == Total Credit`), pengujian invariansi neraca, dan pemantauan menyeluruh *Regulatory Audit Trail*. | Read-Only mutlak (Zero-Write Policy). Menghasilkan alert ketidaksesuaian neraca jika delta selisih non-nol. |
-| **`ADMIN`** | Administrator Sistem & IT Core | Pengawasan menyeluruh telemetri sistem, manajemen konektor SNAP-BI Open Banking, dan monitoring status gateway. | Wajib autentikasi bertingkat. Seluruh aktivitas audit tercatat dalam immutable log pengawasan. |
+| Role | Lingkup | Deskripsi Hak Akses |
+| :--- | :--- | :--- |
+| **`CUSTOMER`** | Nasabah | Melihat saldo dan mutasi rekening sendiri, transfer dana, dan bayar Virtual Account. |
+| **`MERCHANT`** | Korporasi / Biller | Mengelola rekening bisnis dan tagihan Virtual Account. |
+| **`TELLER`** | Teller Cabang | Setor tunai dan tarik tunai rekening nasabah. |
+| **`CUSTOMER_SERVICE`** | Customer Service | Pembukaan rekening baru dan pembukaan blokir PIN nasabah. |
+| **`AUDITOR`** | Auditor Internal | Akses baca neraca saldo (Trial Balance) dan riwayat audit log. |
+| **`ADMIN`** | Administrator | Manajemen akun, monitoring sistem, dan konfigurasi sistem. |
 
 ---
 
-## ⚙️ Fitur Keamanan & Kepatuhan Perbankan
-1. **Double-Entry General Ledger**: Setiap mutasi dana wajib memiliki counterparty posting debit dan credit yang seimbang (`Δ = Rp 0`).
-2. **Three-Strike PIN Lockout**: Memasukkan PIN yang salah 3 kali berturut-turut otomatis mengunci rekening ke status `PIN_BLOCKED`.
-3. **Card Tier Velocity Limit**: Limit harian transfer otomatis dibatasi sesuai kartu tier nasabah (Silver: Rp 50 Juta, Gold: Rp 100 Juta, Platinum: Rp 250 Juta, Priority: Rp 1 Miliar).
-4. **Idempotency Protection**: Header `X-Idempotency-Key` menjamin tidak ada duplikasi pendebetan (double-debit) saat retry jaringan.
+## Logika Bisnis Utama
+
+1. **Double-Entry General Ledger**: Setiap mutasi dana mencatat entitas DEBIT dan CREDIT berimbang (selisih nol).
+2. **Lockout Percobaan PIN**: Tiga kali kesalahan input PIN berurutan mengubah status rekening menjadi `PIN_BLOCKED`.
+3. **Limit Transaksi Harian**: Limit transaksi divalidasi berdasarkan tier akun (Silver: Rp 50 Juta, Gold: Rp 100 Juta, Platinum: Rp 250 Juta, Priority: Rp 1 Miliar).
+4. **Proteksi Idempoten**: Header `X-Idempotency-Key` mencegah transaksi ganda akibat pengiriman berulang.

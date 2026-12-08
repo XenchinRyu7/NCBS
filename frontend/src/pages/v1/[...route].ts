@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { BankingService, TRIAL_SANDBOX_KEY } from '../../backend/service';
-import { checkDatabaseHealth, checkRedisHealth } from '../../backend/db';
+import { checkDatabaseHealth } from '../../backend/db';
 import { verifyToken } from '../../backend/auth';
 
 export const prerender = false;
@@ -45,9 +45,8 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
 
   // --- Health Endpoints ---
   if (route === 'system/health' || route === 'health') {
-    const [pgStatus, redisStatus, tb] = await Promise.all([
+    const [pgStatus, tb] = await Promise.all([
       checkDatabaseHealth(),
-      checkRedisHealth(),
       BankingService.getTrialBalance(),
     ]);
 
@@ -56,7 +55,6 @@ export const ALL: APIRoute = async ({ request, params, clientAddress }) => {
       service: 'nusantara-core-banking-system',
       runtime: 'Astro Serverless',
       database: pgStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
-      cache: redisStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
       ledger_integrity: {
         is_balanced: tb.is_balanced,
         discrepancy: tb.discrepancy,

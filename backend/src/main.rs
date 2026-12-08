@@ -38,31 +38,7 @@ async fn main() {
         None
     };
 
-    // 2. Enterprise Distributed Lock & Cache Initialization (Upstash Redis)
-    let redis_conn = if let Some(ref redis_url) = cfg.redis_url {
-        tracing::info!("Connecting to Distributed Lock & Velocity Manager (Upstash Redis)...");
-        match redis::Client::open(redis_url.as_str()) {
-            Ok(client) => match client.get_connection_manager().await {
-                Ok(manager) => {
-                    tracing::info!("Distributed Lock Manager established successfully (Upstash Redis Online).");
-                    Some(manager)
-                }
-                Err(e) => {
-                    tracing::warn!("Failed to establish Redis connection manager: {}. Operating in local lock mode.", e);
-                    None
-                }
-            },
-            Err(e) => {
-                tracing::warn!("Invalid Redis URL: {}. Operating in local lock mode.", e);
-                None
-            }
-        }
-    } else {
-        tracing::info!("No UPSTASH_REDIS_URL configured. Operating in local lock mode.");
-        None
-    };
-
-    let repo = Repository::new_with_adapters(cfg.api_key_salt.clone(), pg_pool, redis_conn);
+    let repo = Repository::new_with_adapters(cfg.api_key_salt.clone(), pg_pool);
     let service = Service::new(cfg.clone(), repo.clone());
     let state = Arc::new(AppState { service, repo });
 

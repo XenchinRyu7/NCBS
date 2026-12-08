@@ -3,10 +3,19 @@ import bcrypt from 'bcryptjs';
 import type { Customer, UserRole } from './types';
 import { getRolePermissions } from './types';
 
-const JWT_SECRET_RAW =
-  process.env.JWT_SECRET ||
-  'change-this-to-a-random-64-character-secret-key-for-production-use';
-const SECRET_KEY = new TextEncoder().encode(JWT_SECRET_RAW);
+function getSecretKey(): Uint8Array {
+  const raw =
+    (typeof process !== 'undefined' ? process.env.JWT_SECRET : undefined) ||
+    import.meta.env?.JWT_SECRET;
+
+  if (!raw || !raw.trim()) {
+    throw new Error(
+      'Missing JWT_SECRET environment variable. Please set JWT_SECRET in Vercel Environment Variables or local .env.'
+    );
+  }
+
+  return new TextEncoder().encode(raw.trim());
+}
 
 export interface TokenClaims {
   sub: string; // customer_id
@@ -29,7 +38,7 @@ export async function createAccessToken(customer: Customer): Promise<string> {
     .setSubject(customer.id)
     .setIssuedAt()
     .setExpirationTime('2h')
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 }
 
 export async function createRefreshToken(customer: Customer): Promise<string> {
@@ -44,12 +53,12 @@ export async function createRefreshToken(customer: Customer): Promise<string> {
     .setSubject(customer.id)
     .setIssuedAt()
     .setExpirationTime('7d')
-    .sign(SECRET_KEY);
+    .sign(getSecretKey());
 }
 
 export async function verifyToken(token: string): Promise<TokenClaims | null> {
   try {
-    const { payload } = await jwtVerify(token, SECRET_KEY);
+    const { payload } = await jwtVerify(token, getSecretKey());
     return {
       sub: payload.sub as string,
       email: payload.email as string,

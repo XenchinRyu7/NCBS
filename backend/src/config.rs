@@ -11,7 +11,6 @@ pub struct Config {
     pub production_master_key: String,
     pub default_rate_limit: u32,
     pub database_url: Option<String>,
-    pub redis_url: Option<String>,
 }
 
 impl Config {
@@ -39,7 +38,6 @@ impl Config {
             .and_then(|r| r.parse().ok())
             .unwrap_or(120);
         let database_url = env::var("DATABASE_URL").ok().filter(|s| !s.trim().is_empty());
-        let redis_url = env::var("UPSTASH_REDIS_URL").ok().filter(|s| !s.trim().is_empty());
 
         Self {
             port,
@@ -51,7 +49,6 @@ impl Config {
             production_master_key,
             default_rate_limit,
             database_url,
-            redis_url,
         }
     }
 }

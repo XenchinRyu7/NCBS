@@ -41,22 +41,11 @@ pub async fn health_check(State(state): State<Arc<AppState>>) -> Response {
         "in_memory"
     };
 
-    let upstash_status = if let Some(mut r) = state.repo.redis_conn().cloned() {
-        let pong: Result<String, _> = redis::cmd("PING").query_async(&mut r).await;
-        match pong {
-            Ok(_) => "connected",
-            Err(_) => "degraded",
-        }
-    } else {
-        "in_memory"
-    };
-
     let body = serde_json::json!({
         "status": "healthy",
         "service": "nusantara-core-banking-system",
         "runtime": "Rust Axum",
         "database": supabase_status,
-        "cache": upstash_status,
         "ledger_integrity": {
             "is_balanced": tb.is_balanced,
             "discrepancy": tb.discrepancy,

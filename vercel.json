@@ -2,5 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "installCommand": "pnpm install",
-  "buildCommand": "cd frontend && pnpm build"
+  "buildCommand": "cd frontend && pnpm build",
+  "crons": [
+    {
+      "path": "/api/cron/keep-alive",
+      "schedule": "0 0 * * *"
+    }
+  ]
 }

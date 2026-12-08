@@ -1,6 +1,6 @@
 # Nusantara Core Banking System (NCBS)
 
-Aplikasi perbankan monorepo fullstack yang mencakup backend Rust (Axum) untuk core ledger dan frontend Astro SSR untuk portal perbankan, terhubung ke database PostgreSQL (Supabase) dan Redis (Upstash).
+Aplikasi perbankan monorepo fullstack yang mencakup backend Rust (Axum) untuk core ledger dan frontend Astro SSR untuk portal perbankan, terhubung ke database PostgreSQL (Supabase).
 
 ---
 

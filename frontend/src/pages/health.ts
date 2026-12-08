@@ -1,13 +1,12 @@
 import type { APIRoute } from 'astro';
-import { checkDatabaseHealth, checkRedisHealth } from '../backend/db';
+import { checkDatabaseHealth } from '../backend/db';
 import { BankingService } from '../backend/service';
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
-  const [pgStatus, redisStatus, tb] = await Promise.all([
+  const [pgStatus, tb] = await Promise.all([
     checkDatabaseHealth(),
-    checkRedisHealth(),
     BankingService.getTrialBalance(),
   ]);
 
@@ -17,7 +16,6 @@ export const GET: APIRoute = async () => {
       service: 'nusantara-core-banking-system',
       runtime: 'Astro Serverless',
       database: pgStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
-      cache: redisStatus === 'ONLINE_CONNECTED' ? 'connected' : 'degraded',
       ledger_integrity: {
         is_balanced: tb.is_balanced,
         discrepancy: tb.discrepancy,

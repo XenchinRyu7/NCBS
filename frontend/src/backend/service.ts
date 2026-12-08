@@ -1,4 +1,4 @@
-import { getDb, getRedis } from './db';
+import { getDb } from './db';
 import {
   type Account,
   type Customer,

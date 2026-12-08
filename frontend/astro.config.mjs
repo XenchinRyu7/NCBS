@@ -16,10 +16,12 @@ export default defineConfig({
     }),
   ],
   vite: {
+    envDir: '..',
     optimizeDeps: {
       include: ['@etherealui/react', 'lucide-react', 'react', 'react-dom'],
     },
     server: {
+      allowedHosts: ['.trycloudflare.com'],
       proxy: {
         '/v1': {
           target: 'http://localhost:8080',
